@@ -16,12 +16,14 @@
  */
  
  
-#include <opencv2/opencv.hpp>
+#include <stdlib.h>
+#include <string.h>
+
+#define STB_IMAGE_WRITE_IMPLEMENTATION
+#include "stb_image_write.h"
 
 #include "qrencode.h"
 #include "qrcode.h"
-
-using namespace cv;
 
 long StrToQRCode(const char *file, const char *pStr)
 {
@@ -30,29 +32,41 @@ long StrToQRCode(const char *file, const char *pStr)
     if (code == NULL) {
         return -1;
     }
-	
-    cv::Mat img = cv::Mat(code->width, code->width, CV_8U);
 
+    // 放大10倍，四周留15像素白边
+    const int scale = 10;
+    const int border = 15;
+    const int width = code->width * scale + border * 2;
+    const size_t size = (size_t)width * width;
+    unsigned char * result = (unsigned char *)malloc(size);
+    if (result == NULL) {
+        QRcode_free(code);
+        return -1;
+    }
+
+    // 白底
+    memset(result, 255, size);
+
+    // 绘制二维码
     for (int i = 0; i < code->width; ++i) {
         for (int j = 0; j < code->width; ++j)
         {
-            img.at<uchar>(i, j) = (code->data[i*code->width + j] & 0x01) == 0x01 ? 0 : 255;
+            if ((code->data[i*code->width + j] & 0x01) == 0x01) {
+                for (int k = 0; k < scale; ++k) {
+                    unsigned char * row = result +
+                        (size_t)(border + i * scale + k) * width + border + j * scale;
+                    memset(row, 0, scale);
+                }
+            }
         }
     }
-    cv::resize(img, img, cv::Size(img.rows * 10, img.cols * 10),0,0, cv::INTER_NEAREST);
 
-    cv::Mat result = cv::Mat::zeros(img.rows + 30, img.cols + 30, CV_8U);
-    //白底
-    result = 255 - result;
-    //转换成彩色
-    cv::cvtColor(result, result, cv::COLOR_GRAY2BGR);
-    cv::cvtColor(img, img, cv::COLOR_GRAY2BGR);
-    //建立roi
-    cv::Rect roi_rect = cv::Rect((result.rows - img.rows) / 2, (result.cols - img.rows) / 2, img.cols, img.rows);
-    //roi关联到目标图像，并把源图像复制到指定roi
-    img.copyTo(result(roi_rect));
+    // 保存PNG图片
+    int ret = stbi_write_png(file, width, width, 1, result, width);
 
-    cv::imwrite(file, result);
-	
-    return 0;
+    // 释放内存
+    free(result);
+    QRcode_free(code);
+
+    return ret ? 0 : -1;
 }

@@ -2,15 +2,13 @@
 #include <string.h>
 
 #include "iconv.h"
-#include "libcharset.h"
-#include "localcharset.h"
 #include "font_engine.h"
 
 //编码转换，source_charset是源编码，to_charset是目标编码  
 int32_t code_convert(const char *source_charset, const char *to_charset, const std::string& sourceStr, char *outData, int32_t outLen) //sourceStr是源编码字符串  
 {  
     iconv_t cd = iconv_open(to_charset, source_charset);//获取转换句柄，void类型  
-    if (cd == 0)  
+    if (cd == (iconv_t)-1)  
         return -1;  
   
     char *inbuf = (char *)sourceStr.c_str();
@@ -19,7 +17,7 @@ int32_t code_convert(const char *source_charset, const char *to_charset, const s
     size_t outlen = outLen;		// 同上，iconv函数也会改掉outbytesLeft的值。
 	
     memset(pouData, 0, outlen);  
-    if (iconv(cd, &inbuf, &inlen, &pouData, &outlen) == -1){
+    if (iconv(cd, &inbuf, &inlen, &pouData, &outlen) == (size_t)-1){
         iconv_close(cd);
         return -1;
     }

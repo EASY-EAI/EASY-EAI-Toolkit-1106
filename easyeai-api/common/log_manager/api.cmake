@@ -1,19 +1,22 @@
+include(${CMAKE_CURRENT_LIST_DIR}/../../env.cmake)
 #find_package(PkgConfig)
 #pkg_search_module(GST1.0 REQUIRED gstreamer-1.0)
 #pkg_check_modules(GST1.0_VIDEO REQUIRED gstreamer-video-1.0)
 
 # static Library paths
-file(GLOB LOGMGR_LIBS_DIRS
-    ${CMAKE_CURRENT_LIST_DIR}
+file(GLOB LOGMANAGER_LIBS_DIRS
+    ${CMAKE_CURRENT_LIST_DIR}/${CMAKE_BOARDSYS}
     )
-    
+
 # headfile path
-set(LOGMGR_INCLUDE_DIRS
+set(LOGMANAGER_INCLUDE_DIRS
     ${CMAKE_CURRENT_LIST_DIR} 
+    ${CMAKE_CURRENT_LIST_DIR}/include 
+    ${CMAKE_CURRENT_LIST_DIR}/include_internal 
     )
 
 # c/c++ flags
-set(LOGMGR_LIBS 
+set(LOGMANAGER_LIBS 
     log_manager
     ini
     )
