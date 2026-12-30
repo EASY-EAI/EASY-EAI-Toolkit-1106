@@ -10,7 +10,11 @@ cmake_host_system_information(RESULT arch_value QUERY OS_PLATFORM)
 message(STATUS "architecture: " ${arch_value})
 
 if((NOT "${arch_value}" STREQUAL "armv7l") AND (NOT "${arch_value}" STREQUAL "aarch64"))
-    include ($ENV{HOME}/configs/cross.cmake)
+    if(EXISTS "$ENV{HOME}/configs/cross.cmake")
+        include($ENV{HOME}/configs/cross.cmake)
+    else()
+        include(${CMAKE_CURRENT_LIST_DIR}/../../easyeai-api/cross.cmake)
+    endif()
 endif()
 
 #若要使用${CMAKE_SYSROOT}变量，project必须要在set(CMAKE_TOOLCHAIN_FILE "${HOST_DIR}/share/buildroot/toolchainfile.cmake")后面设置
@@ -49,4 +53,5 @@ set(sysLib_list
 set(demoTag test-person_detect)
 add_executable(${demoTag} ${demoTag}.cpp ${api_srcs}) #-o
 target_link_libraries(${demoTag} ${sysLib_list}) #-l
-target_include_directories(${demoTag} PRIVATE ${api_inc}) #-I
+target_include_directories(${demoTag} PRIVATE ${CMAKE_SYSROOT}/usr/include ${api_inc}
+    ${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/stb/include) #-I

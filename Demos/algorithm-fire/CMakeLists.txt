@@ -10,7 +10,11 @@ cmake_host_system_information(RESULT arch_value QUERY OS_PLATFORM)
 message(STATUS "architecture: " ${arch_value})
 
 if((NOT "${arch_value}" STREQUAL "armv7l") AND (NOT "${arch_value}" STREQUAL "aarch64"))
-    include ($ENV{HOME}/configs/cross.cmake)
+    if(EXISTS "$ENV{HOME}/configs/cross.cmake")
+        include($ENV{HOME}/configs/cross.cmake)
+    else()
+        include(${CMAKE_CURRENT_LIST_DIR}/../../easyeai-api/cross.cmake)
+    endif()
 endif()
 
 #若要使用${CMAKE_SYSROOT}变量，project必须要在set(CMAKE_TOOLCHAIN_FILE "${HOST_DIR}/share/buildroot/toolchainfile.cmake")后面设置
@@ -23,30 +27,33 @@ add_definitions(-Wall -Wpointer-arith)
 # ======================== easyeai_api =========================
 set(toolkit_root ${CMAKE_CURRENT_SOURCE_DIR}/../../easyeai-api)
 set(algorithm_root ${toolkit_root}/algorithm)
-set(common_root    ${toolkit_root}/common)
+set(common_root ${toolkit_root}/common)
 
-include (${algorithm_root}/fire_detect/api.cmake)
+include(${algorithm_root}/fire_detect/api.cmake)
 ## api头文件路径
-set(api_inc 
-    ${FIRE_DETECT_INCLUDE_DIRS} 
-    )
+set(api_inc
+    ${FIREDETECT_INCLUDE_DIRS}
+)
 ## api源文件路径
-file(GLOB api_srcs 
+file(GLOB api_srcs
     #${BASE64_SOURCE_DIRS} 
-    )
+)
 ## api静态库文件路径
 link_directories(
-   ${FIRE_DETECT_LIBS_DIRS} 
+    ${FIREDETECT_LIBS_DIRS}
 )
 ## 依赖的动态库文件
-set(sysLib_list 
-    ${FIRE_DETECT_LIBS} 
-    )
+set(sysLib_list
+    ${FIREDETECT_LIBS}
+)
 
 #--------------------------
 # test-fire_detect
 #--------------------------
 set(demoTag test-fire_detect)
+
 add_executable(${demoTag} ${demoTag}.cpp ${api_srcs}) #-o
-target_link_libraries(${demoTag} ${sysLib_list}) #-l
-target_include_directories(${demoTag} PRIVATE ${api_inc}) #-I
+
+target_include_directories(${demoTag} PRIVATE ${CMAKE_SYSROOT}/usr/include ${api_inc} ${CMAKE_CURRENT_SOURCE_DIR}/3rdparty/stb/include)
+target_link_libraries(${demoTag} rga ${sysLib_list})
+
