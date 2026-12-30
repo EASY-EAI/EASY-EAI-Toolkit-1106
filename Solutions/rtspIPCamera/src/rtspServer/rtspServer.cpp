@@ -16,12 +16,23 @@
 
 #include "rtspServer.h"
 
+//#define OUT_VIDEO
+//#define OUT_AUDIO
+
+#ifdef OUT_VIDEO
+FILE *fp_video_output = NULL;
+#endif
 void VideoStreamConnect(void *pCustomData)
 {
     int *queueChnId = (int *)pCustomData;
 
     flush_video_channel(*queueChnId);
+    
+#ifdef OUT_VIDEO
+    fp_video_output = fopen("./cameraVideo.h264", "w+b");
+#endif
 }
+
 int32_t VideoStreamDataIn(void *pCustomData, RTSPVideoDesc_t *pDesc, uint8_t *pData)
 {
     int ret = -1;
@@ -39,18 +50,33 @@ int32_t VideoStreamDataIn(void *pCustomData, RTSPVideoDesc_t *pDesc, uint8_t *pD
     pDesc->dataLen    = node.dwDataLen;
     pDesc->timeStamp  = node.ddwTimeStamp;
     
+#ifdef OUT_VIDEO
+    static bool bStart2Write = false;
+    if(fp_video_output){
+        if(1 == pDesc->frameType)
+            bStart2Write = true;
+        
+        if(bStart2Write){
+            fwrite(pData, 1, pDesc->dataLen, fp_video_output);
+        }
+    }
+#endif
     
     return 0;
 }
 
-//FILE *fp_audio_output = NULL;
+#ifdef OUT_AUDIO
+FILE *fp_audio_output = NULL;
+#endif
 void AudioStreamConnect(void *pCustomData)
 {
     int *queueChnId = (int *)pCustomData;
     
     flush_audio_channel(*queueChnId);
     
-//    fp_audio_output = fopen("./cameraAudio.aac", "w+b");
+#ifdef OUT_AUDIO
+    fp_audio_output = fopen("./cameraAudio.aac", "w+b");
+#endif
 }
 int32_t AudioStreamDataIn(void *pCustomData, RTSPAudioDesc_t *pDesc, uint8_t *pData)
 {   
@@ -75,9 +101,11 @@ int32_t AudioStreamDataIn(void *pCustomData, RTSPAudioDesc_t *pDesc, uint8_t *pD
     pDesc->dataLen    = node.wAACHeaderLen + node.dwDataLen;
     pDesc->timeStamp  = node.ddwTimeStamp;
     
-    //if(fp_audio_output){
-    //    fwrite(pData, 1, pDesc->dataLen, fp_audio_output);
-    //}
+#ifdef OUT_AUDIO
+    if(fp_audio_output){
+        fwrite(pData, 1, pDesc->dataLen, fp_audio_output);
+    }
+#endif
     
     return 0;
 }

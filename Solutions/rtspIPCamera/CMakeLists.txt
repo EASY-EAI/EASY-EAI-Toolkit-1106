@@ -10,7 +10,11 @@ cmake_host_system_information(RESULT arch_value QUERY OS_PLATFORM)
 message(STATUS "architecture: " ${arch_value})
 
 if((NOT "${arch_value}" STREQUAL "armv7l") AND (NOT "${arch_value}" STREQUAL "aarch64"))
-    include ($ENV{HOME}/configs/cross.cmake)
+    if(EXISTS "$ENV{HOME}/configs/cross.cmake")
+        include($ENV{HOME}/configs/cross.cmake)
+    else()
+        include(${CMAKE_CURRENT_LIST_DIR}/../../easyeai-api/cross.cmake)
+    endif()
 endif()
 
 #若要使用${CMAKE_SYSROOT}变量，project必须要在set(CMAKE_TOOLCHAIN_FILE "${HOST_DIR}/share/buildroot/toolchainfile.cmake")后面设置
@@ -27,16 +31,18 @@ set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -Wl,--as-needed")
 set(toolkit_root ${CMAKE_CURRENT_SOURCE_DIR}/../../easyeai-api)
 set(algorithm_root ${toolkit_root}/algorithm)
 set(common_root    ${toolkit_root}/common)
+set(media_root     ${toolkit_root}/media)
+set(netProtocol_root ${toolkit_root}/netProtocol)
 
 include (${common_root}/system_opt/api.cmake)
 include (${common_root}/log_manager/api.cmake)
-include (${common_root}/framequeue/api.cmake)
-include (${common_root}/codec_api/api.cmake)
-include (${common_root}/rtsp/api.cmake)
+include (${media_root}/framequeue/api.cmake)
+include (${media_root}/codec_api/api.cmake)
+include (${netProtocol_root}/rtsp/api.cmake)
 ## api头文件路径
 set(api_inc 
     ${SYSOPT_INCLUDE_DIRS} 
-    ${LOGMGR_INCLUDE_DIRS} 
+    ${LOGMANAGER_INCLUDE_DIRS} 
     ${FQUEUE_INCLUDE_DIRS} 
     ${CODEC_INCLUDE_DIRS} 
     ${RTSP_INCLUDE_DIRS} 
@@ -50,14 +56,14 @@ link_directories(
     ${RTSP_LIBS_DIRS} 
     ${CODEC_LIBS_DIRS} 
     ${FQUEUE_LIBS_DIRS} 
-    ${LOGMGR_LIBS_DIRS} 
+    ${LOGMANAGER_LIBS_DIRS} 
 )
 ## api所依赖的库参数
 set(sysLib_list 
     ${RTSP_LIBS} 
     ${CODEC_LIBS} 
     ${FQUEUE_LIBS} 
-    ${LOGMGR_LIBS} 
+    ${LOGMANAGER_LIBS} 
     ${SYSOPT_LIBS} 
     )
 # ======================== easyeai_api =========================
