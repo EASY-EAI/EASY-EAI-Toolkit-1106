@@ -10,7 +10,11 @@ cmake_host_system_information(RESULT arch_value QUERY OS_PLATFORM)
 message(STATUS "architecture: " ${arch_value})
 
 if((NOT "${arch_value}" STREQUAL "armv7l") AND (NOT "${arch_value}" STREQUAL "aarch64"))
-    include ($ENV{HOME}/configs/cross.cmake)
+    if(EXISTS "$ENV{HOME}/configs/cross.cmake")
+        include($ENV{HOME}/configs/cross.cmake)
+    else()
+        include(${CMAKE_CURRENT_LIST_DIR}/../../easyeai-api/cross.cmake)
+    endif()
 endif()
 
 #若要使用${CMAKE_SYSROOT}变量，project必须要在set(CMAKE_TOOLCHAIN_FILE "${HOST_DIR}/share/buildroot/toolchainfile.cmake")后面设置
