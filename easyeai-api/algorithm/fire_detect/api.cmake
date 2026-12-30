@@ -1,20 +1,19 @@
-find_package(OpenCV REQUIRED)
+include(${CMAKE_CURRENT_LIST_DIR}/../../env.cmake)
 
-# static Library paths
-file(GLOB FIRE_DETECT_LIBS_DIRS
+set(FIREDETECT_LIBS_DIRS
+    ${CMAKE_CURRENT_LIST_DIR}/${CMAKE_BOARDSYS}
+    ${CMAKE_CURRENT_LIST_DIR}/../image_utils/${CMAKE_BOARDSYS}
+)
+
+set(FIREDETECT_INCLUDE_DIRS
     ${CMAKE_CURRENT_LIST_DIR}
-    )
-    
-# headfile path
-set(FIRE_DETECT_INCLUDE_DIRS
-    ${CMAKE_CURRENT_LIST_DIR} 
-    ${OpenCV_INCLUDE_DIRS} 
-    )
+    ${CMAKE_CURRENT_LIST_DIR}/../image_utils
+)
 
-# c/c++ flags
-set(FIRE_DETECT_LIBS 
+set(FIREDETECT_LIBS
     fire_detect
-    rknnmrt 
-    ${OpenCV_LIBS} 
+    image_utils
+    rknnmrt
     pthread
-    )
+    rga
+)
